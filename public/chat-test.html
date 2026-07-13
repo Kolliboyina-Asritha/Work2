@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Chat Test</title>
+</head>
+<body>
+
+<h2>Chat Test (Global + Team + Announcements)</h2>
+
+<hr>
+
+<h3>Global Chat</h3>
+
+<input id="globalMsg" placeholder="global message">
+<button onclick="sendGlobal()">Send Global</button>
+
+<ul id="globalList"></ul>
+
+<hr>
+
+<h3>Team Chat</h3>
+
+<input id="teamMsg" placeholder="Team message">
+<button onclick="sendTeam()">Send Team</button>
+
+<ul id="teamList"></ul>
+
+<hr>
+
+<h3>Announcements</h3>
+<ul id="announcementList"></ul>
+
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+
+<script>
+
+const token = prompt("Paste Access Token");
+
+const socket = io("http://localhost:6006", {
+    auth: { token }
+});
+
+// =======================
+// CONNECTION
+// =======================
+socket.on("connect", () => {
+    console.log("Connected:", socket.id);
+});
+
+// =======================
+// GLOBAL CHAT RECEIVE
+// =======================
+socket.on("receiveGlobalMessage", (data) => {
+
+    const li = document.createElement("li");
+
+    li.innerText =
+        (data.sender?.email || "User") + " : " + data.message;
+
+    document.getElementById("globalList").appendChild(li);
+});
+
+// =======================
+// SEND GLOBAL MESSAGE
+// =======================
+function sendGlobal() {
+
+    const message = document.getElementById("globalMsg").value;
+
+    socket.emit("globalMessage", {
+        message
+    });
+
+    document.getElementById("globalMsg").value = "";
+}
+
+// =======================
+// TEAM CHAT RECEIVE
+// =======================
+socket.on("receiveTeamMessage", (data) => {
+
+    const li = document.createElement("li");
+
+    li.innerText =
+        (data.sender?.email || "User") + " : " + data.message;
+
+    document.getElementById("teamList").appendChild(li);
+});
+
+// =======================
+// SEND TEAM MESSAGE
+// =======================
+function sendTeam() {
+
+    const message = document.getElementById("teamMsg").value;
+
+    socket.emit("teamMessage", {
+        message
+    });
+
+    document.getElementById("teamMsg").value = "";
+}
+
+// =======================
+// ANNOUNCEMENTS RECEIVE
+// =======================
+socket.on("newAnnouncement", (announcement) => {
+
+    const li = document.createElement("li");
+
+    li.innerText =
+        `📢 ${announcement.title} - ${announcement.description}`;
+
+    document.getElementById("announcementList").appendChild(li);
+});
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,10 @@
+const express=require('express');
+const router=express.Router();
+const leavecontroller=require('../../controller/leavedashboard');
+const verifyJWT=require('../../middleware/verifyJWT');
+const verifyRoles=require('../../middleware/verifyRoles');
+router.get( "/employee-dashboard",verifyJWT,leavecontroller.getEmployeeLeaveDashboard);
+router.get("/teamlead-dashboard",verifyJWT,leavecontroller.getTeamLeadLeaveDashboard);
+router.get("/hr-dashboard",verifyJWT,leavecontroller.getHRLeaveDashboard);
+router.get("/superadmin-dashboard",verifyJWT,leavecontroller.getSuperAdminLeaveDashboard);
+module.exports=router;
